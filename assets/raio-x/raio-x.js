@@ -1,11 +1,11 @@
 /* NexVita · Raio-X Operacional · interface da página /raio-x/.
-   Sem segredo ou token aqui: o envio ao CRM é público (CORS só nexvita.com) e o Meta Pixel fica desligado
-   até o PIXEL_ID real ser informado. Com PIXEL_ID preenchido, o Pixel só carrega com o aceite de cookies
+   Sem segredo ou token aqui: o envio ao CRM é público (CORS só nexvita.com) e o Meta Pixel
+   só carrega com o aceite de cookies
    (localStorage "nv_consent" = "sim", o mesmo do resto do site). */
 (function () {
   "use strict";
   var RX = window.NVRaioX;
-  var PIXEL_ID = ""; /* Meta Pixel: vazio = desligado (não carrega nada). Preencher só com o ID informado pelo tráfego. */
+  var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Só carrega com aceite de cookies. */
   var KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio";
   var $ = function (s, el) { return (el || document).querySelector(s); };
 
@@ -16,7 +16,7 @@
   var rastreio = RX.lerRastreio(location.search, guardado());
   try { sessionStorage.setItem(KEY_RASTREIO, JSON.stringify(rastreio)); } catch (e) {}
 
-  /* ---------- Meta Pixel (desligado enquanto PIXEL_ID = "") ---------- */
+  /* ---------- Meta Pixel (só com aceite de cookies) ---------- */
   function consent() { try { return localStorage.getItem(KEY_CONSENT); } catch (e) { return null; } }
   function pixelOk() { return !!PIXEL_ID && consent() === "sim"; }
   function carregarPixel() {
