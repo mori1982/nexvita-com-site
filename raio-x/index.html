@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raio-X Operacional de 60 segundos · NexVita</title>
+<meta name="description" content="Responda 5 perguntas rápidas e veja na hora qual rotina vale destravar primeiro na sua clínica médica. Sem cadastro prévio. A IA prepara, sua equipe aprova.">
+<link rel="canonical" href="https://www.nexvita.com/raio-x/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="NexVita">
+<meta property="og:title" content="Raio-X Operacional de 60 segundos · NexVita">
+<meta property="og:description" content="5 toques, resultado imediato na tela e sem cadastro prévio: descubra qual rotina destravar primeiro na sua clínica.">
+<meta property="og:url" content="https://www.nexvita.com/raio-x/">
+<meta property="og:image" content="https://www.nexvita.com/assets/home-v2/hero-recepcao.jpg">
+<meta name="theme-color" content="#07383D">
+<link rel="stylesheet" href="/assets/raio-x/raio-x.css?v=20261212a">
+<script src="/assets/raio-x/raio-x-regra.js?v=20261212a" defer></script>
+<script src="/assets/raio-x/raio-x.js?v=20261212a" defer></script>
+</head>
+<body>
+<main class="app">
+<header class="topo"><a href="/" aria-label="NexVita, página inicial"><img src="/assets/home-v2/nexvita-petroleo.png" alt="NexVita" width="104" height="26"></a><div class="topo-r">Raio-X <b>Operacional</b></div></header>
+
+<!-- TELA 1 · ABERTURA -->
+<section id="tela-abertura" class="tela t1" aria-labelledby="t1-h">
+  <div class="t1-foto"><img src="/assets/home-v2/hero-recepcao.jpg" alt=""><div class="t1-selo">Para clínicas médicas</div></div>
+  <div class="t1-c">
+    <h1 id="t1-h">Descubra qual rotina destravar primeiro na sua clínica.</h1>
+    <div class="stats"><div class="stat"><b>60 s</b><span>do início ao resultado</span></div><div class="stat"><b>5 toques</b><span>uma pergunta por tela</span></div></div>
+    <p class="semcad"><i>✓</i><span><b style="font-weight:600;color:#07383D">5 toques → resultado imediato na tela.</b> Sem cadastro prévio.</span></p>
+    <p class="sub">Responda em 60 segundos (5 toques) e veja qual rotina vale destravar primeiro na sua clínica. Sem e-mail, sem formulário, sem PDF genérico.</p>
+    <p class="assin">A IA prepara, sua equipe aprova.</p>
+    <button id="bt-comecar" class="btn btn-start" type="button">Começar Raio-X (60s) <span class="seta">→</span></button>
+    <p class="calma">Sem cadastro prévio · resultado na hora</p>
+    <noscript><p class="calma">Para fazer o Raio-X, ative o JavaScript. Ou fale direto com o Gustavo Mori: <a href="https://wa.me/5511968208000">WhatsApp (11) 96820-8000</a>.</p></noscript>
+  </div>
+</section>
+
+<!-- TELA 2 · PERGUNTA (uma por vez) -->
+<section id="tela-pergunta" class="tela t2" hidden>
+  <div class="prog" aria-label="Progresso"><div class="prog-l"><span id="q-num" style="color:#07383D;font-weight:600">Pergunta 1 de 5</span><span id="q-tempo">≈ 60 s restantes</span></div><div class="barra" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="5"><i id="q-barra" style="width:20%"></i></div></div>
+  <div class="t2-c">
+    <p class="olho" id="q-olho">Onde está o gargalo</p>
+    <h1 id="q-titulo" tabindex="-1"></h1>
+    <p class="ajuda">Escolha uma opção. Um toque e você avança.</p>
+    <ul class="opcoes" id="q-opcoes"></ul>
+    <div class="t2-pe"><button id="bt-voltar" class="voltar" type="button" style="background:none;border:0">← Voltar</button><span>Sem cadastro prévio</span></div>
+  </div>
+</section>
+
+<!-- TELA 3 · RESULTADO -->
+<section id="tela-resultado" class="tela t3" hidden>
+  <div class="t3-c">
+    <p class="olho">Raio-X concluído · seu resultado</p>
+
+    <p class="aviso" id="aviso-captacao" hidden><b>Nota transparente:</b> a NexVita não é agência de anúncios nem de captação — atuamos nos bastidores da operação interna da clínica. Pelas suas respostas de rotina, veja abaixo o melhor próximo passo:</p>
+
+    <!-- Resultado A · Porta 1 -->
+    <div data-res="porta_1" hidden>
+      <section class="res cpt"><p class="res-tag">Porta 1 · seu melhor ponto de partida</p><h1>Copiloto Supervisionado de Atendimento (WhatsApp)</h1><p class="res-txt">A IA prepara, sua equipe aprova.</p></section>
+      <p class="res-p">Pelo seu Raio-X, o ganho mais rápido na sua clínica está em tirar o peso repetitivo da recepção no WhatsApp — sem perder o controle do atendimento.</p>
+      <div class="demo"><span class="badge">Ambiente de demonstração — dados ilustrativos</span><div class="dcx"><div class="dcx-h"><b>Paciente exemplo</b><span>WhatsApp da clínica</span></div>
+        <p class="bolha">“Preciso ir em jejum para o exame?”</p>
+        <div class="nt"><p class="nt-h">💡 Sugestão do assistente (não enviada ao paciente)</p><p class="nt-c">Nota interna · considerou as regras da clínica</p>
+        <p class="nt-r">“Olá! Vale seguir a orientação do pedido do exame; a recepção confirma os detalhes com você hoje.”</p>
+        <p class="nt-l">Recepção revisa e envia · nada sai sem aprovação</p></div></div></div>
+      <p class="res-p"><span class="res-k">Como funciona na prática</span>O copiloto lê as conversas no expediente, consulta os horários reais da agenda em modo leitura e deixa a resposta pronta em <b>nota interna</b> — incluindo alerta e sugestão em nota interna quando abre vaga por cancelamento, sempre para a recepção decidir. Nunca há disparo automático nem reagendamento sozinho: <b>A IA prepara, sua equipe aprova.</b></p>
+      <p class="res-p"><span class="res-k">Velocidade real</span>Em clínica parceira, as primeiras notas reais entraram em produção em <b>3 dias</b>.</p>
+      <p class="res-p"><span class="res-k">Próximo passo</span>Faça uma <b>conversa de diagnóstico de 20 minutos direto com Gustavo Mori</b> para ver uma operação real em funcionamento e identificar qual rotina destravar primeiro na sua clínica — sem PDF genérico.</p>
+    </div>
+
+    <!-- Resultado B · Porta 2 -->
+    <div data-res="porta_2" hidden>
+      <section class="res cpt"><p class="res-tag">Porta 2 · seu melhor ponto de partida</p><h1>Fechamento e Repasse Médico Assistido</h1><p class="res-txt">A IA prepara, sua equipe aprova.</p></section>
+      <p class="res-p">Pelo seu Raio-X, o maior alívio imediato para a clínica está em acabar com o trabalho manual de fechamento mensal e cálculo de repasses.</p>
+      <div class="demo"><span class="badge">Ambiente de demonstração — dados ilustrativos</span><div class="dcx"><div class="dcx-h"><b>Portal de repasse</b><span>Dr. Exemplo A · ilustrativo</span></div>
+        <div class="lin"><b>Dia 02 · Paciente 01 · Consulta</b><span class="v">R$ 300,00</span><small>Sistema da clínica · operadora de cartão</small><span class="ok">Conferido</span></div>
+        <p class="rg"><small>Regra aplicada</small>Repasse fixo por consulta → R$ 150,00</p>
+        <p class="ap"><small>Aprovação da equipe</small>Conferido — pagamento manual pela gestão</p></div></div>
+      <p class="res-p"><span class="res-k">Como funciona na prática</span>O núcleo de entrada é o <b>fechamento financeiro mensal e repasse médico com conferência automática de regras e alerta de divergências ou duplicidades</b>, trabalhando sobre exportação manual somente leitura do sistema da clínica e relatórios/extratos. O cruzamento de relatórios e extratos de cartão e PIX e a projeção de caixa em 30, 60 e 90 dias também já rodam em produção e podem ser configurados para a sua clínica. Os pagamentos continuam sob decisão da sua equipe: <b>A IA prepara, sua equipe aprova.</b></p>
+      <p class="res-p"><span class="res-k">Velocidade real</span>Em clínica parceira, <b>11 dias do recomeço do projeto à primeira versão em produção.</b></p>
+      <p class="res-p"><span class="res-k">Próximo passo</span>Faça uma <b>conversa de diagnóstico de 20 minutos direto com Gustavo Mori</b> para ver uma operação real em funcionamento e identificar qual rotina destravar primeiro na sua clínica — sem PDF genérico.</p>
+    </div>
+
+    <!-- Resultado C · 0x0 exploratório -->
+    <div data-res="exploratoria" hidden>
+      <section class="res exp"><p class="res-tag">Resultado exploratório</p><h1>Sua operação já está bem encaminhada — vale uma conversa exploratória</h1><p class="res-txt">Pelo seu Raio-X, tanto o WhatsApp quanto o fechamento financeiro já rodam organizados hoje, e não vamos inventar um gargalo que não existe.</p></section>
+      <p class="res-p">Se você quiser conhecer na prática como usamos IA supervisionada nos bastidores de clínicas — onde <b>A IA prepara, sua equipe aprova.</b> — vale uma <b>conversa exploratória de 20 minutos direto com Gustavo Mori</b> para ver uma operação real em funcionamento e avaliar juntos onde faz sentido ganhar ainda mais velocidade, sem PDF genérico.</p>
+      <div class="duas"><div><small>Porta 1</small><b>Copiloto Supervisionado de Atendimento</b></div><div><small>Porta 2</small><b>Fechamento e Repasse Médico Assistido</b></div></div>
+      <div class="gm"><img src="/assets/home-v2/gustavo-mori.jpg" alt="Gustavo Mori"><p><b>Gustavo Mori, NexVita</b>20 minutos para ver o que mais a IA operacional pode acelerar na sua clínica.</p></div>
+    </div>
+
+    <!-- Opção B: contato opcional logo acima do WhatsApp -->
+    <form class="contato" id="form-contato" novalidate onsubmit="return false">
+      <p class="contato-t">Quer que o Gustavo já receba o seu Raio-X?</p>
+      <p class="contato-s">Opcional. Se preferir, toque direto no botão do WhatsApp.</p>
+      <label class="campo"><span>Nome</span><input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="120"></label>
+      <label class="campo"><span>WhatsApp (com DDD)</span><input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="(11) 9xxxx-xxxx"></label>
+      <label class="campo"><span>E-mail</span><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200"></label>
+      <div class="hp" aria-hidden="true"><label>Site <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <label class="aceite"><input id="f-aceite" type="checkbox"><span>Autorizo a NexVita a guardar estes dados e o resultado do Raio-X para falar comigo sobre a conversa de diagnóstico, conforme a <a href="/privacidade/">Política de Privacidade</a>.</span></label>
+      <p class="erro" id="form-erro" role="alert" hidden></p>
+    </form>
+
+    <button id="bt-wa" class="btn wa" type="button">Falar com Gustavo Mori no WhatsApp <small>(11) 96820-8000 · já com o resultado</small></button>
+    <p class="wa-fallback" id="wa-fallback" hidden>O WhatsApp não abriu? <a id="wa-fallback-a" href="https://wa.me/5511968208000">Toque aqui</a>.</p>
+    <div class="t3-pe"><button id="bt-refazer" type="button">Refazer Raio-X</button><span>@nexvitabr · nexvita.com</span></div>
+  </div>
+</section>
+</main>
+</body>
+</html>
