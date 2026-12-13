@@ -6,10 +6,11 @@
   "use strict";
   var RX = window.NVRaioX;
   var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Só carrega com aceite de cookies. */
-  var KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio";
+  var KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio", KEY_USADO = "nv_rx_codigo_usado";
+  var ESPERA_FALLBACK_MS = 3500; /* se a página seguir visível esse tempo depois do wa.me, o WhatsApp não abriu */
   var $ = function (s, el) { return (el || document).querySelector(s); };
 
-  var estado = { i: 0, r: {}, inicio: null, cls: null, iniciou: false, enviando: false };
+  var estado = { i: 0, r: {}, inicio: null, cls: null, iniciou: false, enviando: false, usado: null, saiu: false, timerFb: null };
 
   /* ---------- rastreio (UTMs + click ids) ---------- */
   function guardado() { try { return JSON.parse(sessionStorage.getItem(KEY_RASTREIO) || "{}") || {}; } catch (e) { return {}; } }
@@ -176,15 +177,53 @@
     }
     evento("Lead", { content_name: "raio_x_whatsapp_click", resultado: estado.cls.resultado, porte: estado.cls.porte, flag_captacao: estado.cls.flag_captacao ? "true" : "false" }, eventId, false);
     var url = RX.urlWhatsApp(RX.mensagemWhatsApp(estado.r, estado.cls, codigo));
-    var fb = $("#wa-fallback"); $("#wa-fallback-a").href = url; fb.hidden = false;
-    setTimeout(function () { estado.enviando = false; location.href = url; }, 250);
+    marcarUsado(codigo, url);
+    setTimeout(function () { mostrarEnviado(); abrirWhatsApp(); }, 250);
+  }
+
+  /* ---------- código já usado: um código, uma abertura (reabrir só a pedido) ---------- */
+  function marcarUsado(codigo, url) {
+    estado.usado = { codigo: codigo, url: url };
+    try { sessionStorage.setItem(KEY_USADO, JSON.stringify({ codigo: codigo, em: new Date().toISOString() })); } catch (e) {}
+  }
+  function mostrarEnviado() {
+    $("#wa-fallback-a").href = estado.usado.url;
+    $("#wa-codigo").textContent = estado.usado.codigo;
+    $("#bt-wa").hidden = true;
+    $("#wa-fallback").hidden = true;
+    $("#bt-wa-reabrir").hidden = true;
+    $("#wa-enviado").hidden = false;
+  }
+  function abrirWhatsApp() {
+    estado.saiu = false;
+    clearTimeout(estado.timerFb);
+    estado.timerFb = setTimeout(function () { if (!estado.saiu) $("#wa-fallback").hidden = false; }, ESPERA_FALLBACK_MS);
+    location.href = estado.usado.url;
+  }
+  function saiu() { estado.saiu = true; clearTimeout(estado.timerFb); }
+  function voltou() {
+    if (!estado.usado || $("#wa-enviado").hidden) return;
+    $("#wa-fallback").hidden = true;
+    $("#bt-wa-reabrir").hidden = false;
+  }
+  function limparEnvio() {
+    clearTimeout(estado.timerFb);
+    estado.usado = null; estado.saiu = false; estado.enviando = false;
+    try { sessionStorage.removeItem(KEY_USADO); } catch (e) {}
+    $("#wa-enviado").hidden = true; $("#bt-wa-reabrir").hidden = true; $("#wa-fallback").hidden = true; $("#bt-wa").hidden = false;
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     $("#bt-comecar").addEventListener("click", iniciar);
     $("#bt-voltar").addEventListener("click", function () { if (estado.i > 0) { estado.i--; desenharPergunta(); } else mostrar("tela-abertura"); });
     $("#bt-wa").addEventListener("click", irParaWhatsApp);
-    $("#bt-refazer").addEventListener("click", function () { $("#wa-fallback").hidden = true; mostrar("tela-abertura"); });
+    $("#bt-refazer").addEventListener("click", function () { limparEnvio(); mostrar("tela-abertura"); });
+    $("#bt-wa-reabrir").addEventListener("click", function () { if (estado.usado) { $("#bt-wa-reabrir").hidden = true; abrirWhatsApp(); } });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saiu(); else if (estado.saiu) voltou(); });
+    window.addEventListener("pagehide", saiu);
+    window.addEventListener("blur", function () { if (estado.usado) saiu(); });
+    window.addEventListener("focus", function () { if (estado.saiu) voltou(); });
+    window.addEventListener("pageshow", function (ev) { if (ev.persisted && estado.usado) { saiu(); voltou(); } });
     carregarPixel(); bannerCookies();
   });
 })();

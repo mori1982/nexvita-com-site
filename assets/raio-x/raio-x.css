@@ -197,3 +197,7 @@ body.nv-cookies-aberto .t1-foto img{position:absolute;inset:0;width:100%;height:
 body.nv-cookies-aberto .t1-c{min-height:0;overflow:hidden}
 body.nv-cookies-aberto .t1-scroll{flex:1 1 auto;min-height:0;margin-bottom:0;overflow:auto}
 body.nv-cookies-aberto .t1-scroll.nv-rola{-webkit-mask-image:linear-gradient(#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 0,#000 calc(100% - 36px),transparent)}
+.wa-enviado{text-align:center;margin-top:4px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.035);color:var(--pet);font-size:15.5px;font-weight:500}
+.wa-enviado p{margin:0}
+.wa-enviado strong{font-weight:700;letter-spacing:.04em}
+.wa-reabrir{margin-top:6px;background:none;border:0;padding:8px 10px;min-height:40px;font-size:13.5px;font-weight:600;color:var(--med);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
