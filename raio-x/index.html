@@ -15,9 +15,9 @@
 <meta property="og:url" content="https://www.nexvita.com/raio-x/">
 <meta property="og:image" content="https://www.nexvita.com/assets/home-v2/hero-recepcao.jpg">
 <meta name="theme-color" content="#07383D">
-<link rel="stylesheet" href="/assets/raio-x/raio-x.css?v=20261213a">
+<link rel="stylesheet" href="/assets/raio-x/raio-x.css?v=20261213b">
 <script src="/assets/raio-x/raio-x-regra.js?v=20261212a" defer></script>
-<script src="/assets/raio-x/raio-x.js?v=20261213a" defer></script>
+<script src="/assets/raio-x/raio-x.js?v=20261213b" defer></script>
 </head>
 <body>
 <main class="app">
@@ -109,6 +109,10 @@
     </form>
 
     <button id="bt-wa" class="btn wa" type="button">Falar com Gustavo Mori no WhatsApp <small>(11) 96820-8000 · já com o resultado</small></button>
+    <div class="wa-enviado" id="wa-enviado" role="status" aria-live="polite" hidden>
+      <p>Já abrimos o WhatsApp com o seu código <strong id="wa-codigo">RX</strong>.</p>
+      <button id="bt-wa-reabrir" class="wa-reabrir" type="button" hidden>Abrir de novo</button>
+    </div>
     <p class="wa-fallback" id="wa-fallback" hidden>O WhatsApp não abriu? <a id="wa-fallback-a" href="https://wa.me/5511968208000">Toque aqui</a>.</p>
     <div class="t3-pe"><button id="bt-refazer" type="button">Refazer Raio-X</button><span>@nexvitabr · nexvita.com</span></div>
   </div>
