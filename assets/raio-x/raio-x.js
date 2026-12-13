@@ -34,25 +34,76 @@
     carregarPixel();
     try { window.fbq(custom ? "trackCustom" : "track", nome, params || {}, { eventID: eventId }); } catch (e) {}
   }
+  /* O aviso fica fixo. Enquanto ele está aberto, o .app encolhe na mesma altura
+     (--nv-cookies-espaco) para o botão Começar Raio-X não ficar por baixo.
+     Se ainda assim o texto não cabe, a foto da abertura cede a diferença. */
+  function ajustarAbertura() {
+    var foto = $(".t1-foto"), scroll = $(".t1-scroll");
+    if (!foto || !scroll) return;
+    foto.style.height = "";
+    foto.style.flex = "";
+    scroll.classList.remove("nv-rola");
+    if (!document.body.classList.contains("nv-cookies-aberto") || $("#tela-abertura").hidden) return;
+    var deficit = scroll.scrollHeight - scroll.clientHeight;
+    if (deficit > 1) {
+      var nova = Math.max(0, Math.floor(foto.getBoundingClientRect().height - deficit));
+      if (nova < 96) nova = 0;
+      foto.style.flex = "0 0 " + nova + "px";
+      foto.style.height = nova + "px";
+    }
+    if (scroll.scrollHeight > scroll.clientHeight + 1) scroll.classList.add("nv-rola");
+  }
+  function medirCookies(b) {
+    if (!b.isConnected) return;
+    var bottom = 12;
+    try { bottom = parseFloat(getComputedStyle(b).bottom) || 12; } catch (e) {}
+    document.documentElement.style.setProperty("--nv-cookies-espaco", Math.ceil(b.offsetHeight + bottom + 8) + "px");
+    ajustarAbertura();
+  }
+  function soltarCookies(b) {
+    if (b._nvObs) b._nvObs.disconnect();
+    if (b._nvMedir) window.removeEventListener("resize", b._nvMedir);
+    document.body.classList.remove("nv-cookies-aberto");
+    document.documentElement.style.removeProperty("--nv-cookies-espaco");
+    ajustarAbertura();
+  }
   function bannerCookies() {
     if (!PIXEL_ID || consent() || $("#nv-cookies")) return;
     var b = document.createElement("div");
     b.id = "nv-cookies"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Aviso de cookies");
-    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;max-width:406px;margin:0 auto;background:#07383D;color:#FAFAFA;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.4;z-index:10";
-    b.innerHTML = '<p>Usamos cookies de medição e de anúncios (Meta) só com a sua permissão. <a href="/privacidade/" style="color:#9FC3C4">Política de privacidade</a>.</p>' +
-      '<p style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end"><button type="button" data-c="nao" style="background:none;border:1px solid #9FC3C4;color:#FAFAFA;border-radius:8px;padding:6px 12px">Recusar</button>' +
-      '<button type="button" data-c="sim" style="background:#FAFAFA;border:0;color:#07383D;border-radius:8px;padding:6px 12px;font-weight:600">Aceitar</button></p>';
+    b.innerHTML = '<p>Usamos cookies de medição e de anúncios (Meta) só com a sua permissão. <a href="/privacidade/">Política de privacidade</a>.</p>' +
+      '<div class="nv-cookies-acoes"><button type="button" data-c="nao">Recusar</button>' +
+      '<button type="button" data-c="sim">Aceitar</button></div>';
+    document.documentElement.style.setProperty("--nv-cookies-espaco", "140px");
+    document.body.classList.add("nv-cookies-aberto");
     document.body.appendChild(b);
+    b._nvMedir = function () { medirCookies(b); };
+    b._nvMedir();
+    if (window.ResizeObserver) {
+      b._nvObs = new ResizeObserver(b._nvMedir);
+      b._nvObs.observe(b);
+    }
+    window.addEventListener("resize", b._nvMedir);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { medirCookies(b); });
     b.addEventListener("click", function (ev) {
-      var c = ev.target && ev.target.getAttribute("data-c"); if (!c) return;
+      var alvo = ev.target && ev.target.closest ? ev.target.closest("[data-c]") : null;
+      var c = alvo && alvo.getAttribute("data-c"); if (!c) return;
       try { localStorage.setItem(KEY_CONSENT, c); } catch (e) {}
-      b.remove(); if (c === "sim") carregarPixel();
+      soltarCookies(b);
+      b.remove();
+      if (c === "sim") carregarPixel();
     });
   }
 
   /* ---------- telas ---------- */
   function mostrar(id) {
-    ["tela-abertura", "tela-pergunta", "tela-resultado"].forEach(function (t) { $("#" + t).hidden = t !== id; });
+    ["tela-abertura", "tela-pergunta", "tela-resultado"].forEach(function (t) {
+      var el = $("#" + t);
+      el.hidden = t !== id;
+      if (t === id) el.scrollTop = 0;
+    });
+    var meio = $(".t1-scroll");
+    if (meio && id === "tela-abertura") { meio.scrollTop = 0; ajustarAbertura(); }
     window.scrollTo(0, 0);
   }
   function desenharPergunta() {
