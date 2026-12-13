@@ -39,7 +39,9 @@ button{font:inherit;cursor:pointer}
 .stat span{font-size:14px;font-weight:500;color:var(--med)}
 .t1 .sub{font-size:16px;line-height:1.5;color:var(--med);margin-bottom:18px}
 .t1 .sub strong{color:var(--pet);font-weight:600}
-.assin{display:flex;align-items:center;gap:12px;font-family:"Hedvig Letters Serif",serif;font-size:20px;color:var(--pet);margin-bottom:auto;padding-bottom:18px}
+.assin{display:flex;align-items:center;gap:12px;font-family:"Hedvig Letters Serif",serif;font-size:20px;color:var(--pet);padding-bottom:18px}
+.t1-scroll{margin-bottom:auto}
+.t1-acao{flex:none}
 .assin::before{content:"";width:3px;height:28px;background:var(--aq);flex:none}
 .calma{margin-top:12px;text-align:center;font-size:14px;font-weight:500;color:var(--med)}
 
@@ -174,3 +176,24 @@ button{font:inherit;cursor:pointer}
 .t3-pe button{background:none;border:0;font-size:14px;font-weight:600;color:var(--pet);text-decoration:underline;text-decoration-color:var(--aq);text-decoration-thickness:2px;text-underline-offset:4px;padding:0}
 .btn-start{cursor:pointer}
 @media (min-width:700px){.app{border-left:1px solid var(--sal);border-right:1px solid var(--sal)}}
+
+/* Aviso de cookies do Raio-X: faixa reservada no fim da tela, sem cobrir o Começar.
+   Recusar e Aceitar têm o mesmo peso visual (sem dark pattern). */
+#nv-cookies{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));max-width:406px;margin:0 auto;background:#07383D;color:#FAFAFA;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.4;z-index:10}
+#nv-cookies p{margin:0}
+#nv-cookies a{color:#9FC3C4;text-decoration:underline;text-underline-offset:2px}
+#nv-cookies a:focus-visible{outline:3px solid #9FC3C4;outline-offset:2px}
+#nv-cookies .nv-cookies-acoes{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#nv-cookies .nv-cookies-acoes button{font:inherit;font-weight:600;background:transparent;border:1px solid #9FC3C4;color:#FAFAFA;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+#nv-cookies .nv-cookies-acoes button:hover{background:rgba(250,250,250,.12)}
+#nv-cookies .nv-cookies-acoes button:focus-visible{outline:3px solid #FAFAFA;outline-offset:2px}
+body.nv-cookies-aberto{min-height:100vh;min-height:100dvh}
+body.nv-cookies-aberto .app{min-height:0;height:calc(100vh - var(--nv-cookies-espaco, 140px));height:calc(100dvh - var(--nv-cookies-espaco, 140px));max-height:calc(100vh - var(--nv-cookies-espaco, 140px));max-height:calc(100dvh - var(--nv-cookies-espaco, 140px));overflow:hidden}
+body.nv-cookies-aberto .tela{min-height:0;overflow:auto}
+body.nv-cookies-aberto .t1{overflow:hidden}
+/* A foto (decorativa) cede altura enquanto o aviso está aberto; o JS zera faixas menores que 96px. */
+body.nv-cookies-aberto .t1-foto{flex:0 0 auto;min-height:0;max-height:190px;overflow:hidden}
+body.nv-cookies-aberto .t1-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body.nv-cookies-aberto .t1-c{min-height:0;overflow:hidden}
+body.nv-cookies-aberto .t1-scroll{flex:1 1 auto;min-height:0;margin-bottom:0;overflow:auto}
+body.nv-cookies-aberto .t1-scroll.nv-rola{-webkit-mask-image:linear-gradient(#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 0,#000 calc(100% - 36px),transparent)}
