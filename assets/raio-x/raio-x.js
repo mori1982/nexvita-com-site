@@ -1,11 +1,11 @@
 /* NexVita · Raio-X Operacional · interface da página /raio-x/.
    Sem segredo ou token aqui: o envio ao CRM é público (CORS só nexvita.com) e o Meta Pixel
-   só carrega com o aceite de cookies
-   (localStorage "nv_consent" = "sim", o mesmo do resto do site). */
+   carrega por padrão e para se a pessoa recusar
+   (localStorage "nv_consent" = "nao"; decisão do Mori em 14/12/2026). */
 (function () {
   "use strict";
   var RX = window.NVRaioX;
-  var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Só carrega com aceite de cookies. */
+  var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Ligado por padrão; para com "Recusar". */
   var KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio", KEY_USADO = "nv_rx_codigo_usado";
   var ESPERA_FALLBACK_MS = 3500; /* se a página seguir visível esse tempo depois do wa.me, o WhatsApp não abriu */
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -17,9 +17,9 @@
   var rastreio = RX.lerRastreio(location.search, guardado());
   try { sessionStorage.setItem(KEY_RASTREIO, JSON.stringify(rastreio)); } catch (e) {}
 
-  /* ---------- Meta Pixel (só com aceite de cookies) ---------- */
+  /* ---------- Meta Pixel (ligado por padrão, com opção de recusar) ---------- */
   function consent() { try { return localStorage.getItem(KEY_CONSENT); } catch (e) { return null; } }
-  function pixelOk() { return !!PIXEL_ID && consent() === "sim"; }
+  function pixelOk() { return !!PIXEL_ID && consent() !== "nao"; }
   function carregarPixel() {
     if (!pixelOk() || window.fbq) return;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -72,9 +72,9 @@
     if (!PIXEL_ID || consent() || $("#nv-cookies")) return;
     var b = document.createElement("div");
     b.id = "nv-cookies"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Aviso de cookies");
-    b.innerHTML = '<p>Usamos cookies de medição e de anúncios (Meta) só com a sua permissão. <a href="/privacidade/">Política de privacidade</a>.</p>' +
+    b.innerHTML = '<p>Usamos cookies de medição (Meta) para melhorar esta página. Você pode recusar. <a href="/privacidade/">Política de privacidade</a>.</p>' +
       '<div class="nv-cookies-acoes"><button type="button" data-c="nao">Recusar</button>' +
-      '<button type="button" data-c="sim">Aceitar</button></div>';
+      '<button type="button" data-c="sim">Ok</button></div>';
     document.documentElement.style.setProperty("--nv-cookies-espaco", "140px");
     document.body.classList.add("nv-cookies-aberto");
     document.body.appendChild(b);
@@ -93,6 +93,7 @@
       soltarCookies(b);
       b.remove();
       if (c === "sim") carregarPixel();
+      else if (window.fbq) { try { window.fbq("consent", "revoke"); } catch (e) {} }
     });
   }
 
