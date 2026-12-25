@@ -201,3 +201,6 @@ body.nv-cookies-aberto .t1-scroll.nv-rola{-webkit-mask-image:linear-gradient(#00
 .wa-enviado p{margin:0}
 .wa-enviado strong{font-weight:700;letter-spacing:.04em}
 .wa-reabrir{margin-top:6px;background:none;border:0;padding:8px 10px;min-height:40px;font-size:13.5px;font-weight:600;color:var(--med);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rodape-rx{flex:none;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 24px 14px;border-top:1px solid var(--sal);font-size:13px;color:var(--med)}
+.rodape-rx a{color:var(--med);text-decoration:underline;text-decoration-color:var(--aq);text-underline-offset:3px}
+.rodape-rx a:focus-visible{outline:3px solid var(--aq);outline-offset:2px}

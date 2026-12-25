@@ -225,5 +225,17 @@
     window.addEventListener("focus", function () { if (estado.saiu) voltou(); });
     window.addEventListener("pageshow", function (ev) { if (ev.persisted && estado.usado) { saiu(); voltou(); } });
     carregarPixel(); bannerCookies();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cookies]"), function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        try { localStorage.removeItem(KEY_CONSENT); } catch (e) {}
+        if (window.fbq) {
+          try { window.fbq("consent", "revoke"); } catch (e) {}
+          location.reload();
+          return;
+        }
+        bannerCookies();
+      });
+    });
   });
 })();
