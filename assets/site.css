@@ -20,6 +20,7 @@ p{text-wrap:pretty}
 .skip:focus{left:8px}
 :focus-visible{outline:2px solid var(--petroleo-2);outline-offset:3px}
 .dark :focus-visible{outline-color:var(--agua)}
+.foot :focus-visible,#nv-cookies :focus-visible{outline-color:var(--agua)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:2px;font-weight:600;font-size:15px;line-height:1.2;border:1px solid var(--petroleo);transition:background .2s,color .2s,border-color .2s}
