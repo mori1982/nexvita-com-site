@@ -1,12 +1,12 @@
 /* NexVita · Raio-X Operacional · interface da página /raio-x/.
    Sem segredo ou token aqui: o envio ao CRM é público (CORS só nexvita.com) e o Meta Pixel
-   carrega por padrão e para se a pessoa recusar
-   (localStorage "nv_consent" = "nao"; decisão do Mori em 14/12/2026). */
+   só carrega com o aceite de cookies
+   (localStorage "nv_consent_v2" = "sim", o mesmo do resto do site). */
 (function () {
   "use strict";
   var RX = window.NVRaioX;
-  var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Ligado por padrão; para com "Recusar". */
-  var KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio", KEY_USADO = "nv_rx_codigo_usado";
+  var PIXEL_ID = "1092369830292295"; /* Meta Pixel "NexVita Site" (confirmado pelo tráfego em 12/12). Só carrega com aceite de cookies. */
+  var KEY_CONSENT = "nv_consent_v2", OLD_KEY_CONSENT = "nv_consent", KEY_RASTREIO = "nv_rx_rastreio", KEY_USADO = "nv_rx_codigo_usado", KEY_RELOAD = "nv_rx_estado_reload";
   var ESPERA_FALLBACK_MS = 3500; /* se a página seguir visível esse tempo depois do wa.me, o WhatsApp não abriu */
   var $ = function (s, el) { return (el || document).querySelector(s); };
 
@@ -17,9 +17,64 @@
   var rastreio = RX.lerRastreio(location.search, guardado());
   try { sessionStorage.setItem(KEY_RASTREIO, JSON.stringify(rastreio)); } catch (e) {}
 
-  /* ---------- Meta Pixel (ligado por padrão, com opção de recusar) ---------- */
+  /* ---------- Meta Pixel (só com aceite de cookies) ---------- */
   function consent() { try { return localStorage.getItem(KEY_CONSENT); } catch (e) { return null; } }
-  function pixelOk() { return !!PIXEL_ID && consent() !== "nao"; }
+  function limparConsentAntigo() { try { localStorage.removeItem(OLD_KEY_CONSENT); } catch (e) {} }
+  function pixelOk() { return !!PIXEL_ID && consent() === "sim"; }
+  function limparCookies() {
+    try {
+      var h = location.hostname, partes = h.split("."), doms = [""];
+      if (h) { doms.push(h); doms.push("." + h); }
+      if (partes.length >= 2) { var base = partes.slice(-2).join("."); doms.push(base); doms.push("." + base); }
+      var cs = String(document.cookie || "").split(/;\s*/);
+      for (var i = 0; i < cs.length; i++) {
+        var j = cs[i].indexOf("="); if (j <= 0) continue;
+        var n = cs[i].slice(0, j);
+        if (n === "_fbp" || n === "_fbc" || n.indexOf("_ga") === 0 || n.indexOf("_gcl") === 0) {
+          for (var d = 0; d < doms.length; d++) {
+            var dm = doms[d] ? "; domain=" + doms[d] : "";
+            document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/" + dm;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  function salvarEstadoReload() {
+    try {
+      var tela = !$("#tela-resultado").hidden ? "tela-resultado" : !$("#tela-pergunta").hidden ? "tela-pergunta" : "tela-abertura";
+      var snap = {
+        i: estado.i, r: estado.r, inicio: estado.inicio, iniciou: estado.iniciou, tela: tela,
+        form: {
+          nome: $("#f-nome") ? $("#f-nome").value : "",
+          tel: $("#f-tel") ? $("#f-tel").value : "",
+          email: $("#f-email") ? $("#f-email").value : "",
+          aceite: $("#f-aceite") ? $("#f-aceite").checked : false
+        }
+      };
+      sessionStorage.setItem(KEY_RELOAD, JSON.stringify(snap));
+    } catch (e) {}
+  }
+  function restaurarEstadoReload() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(KEY_RELOAD); sessionStorage.removeItem(KEY_RELOAD); } catch (e) {}
+    if (!raw) return;
+    try {
+      var snap = JSON.parse(raw);
+      if (!snap || typeof snap !== "object") return;
+      estado.i = typeof snap.i === "number" ? snap.i : 0;
+      estado.r = snap.r && typeof snap.r === "object" ? snap.r : {};
+      estado.inicio = snap.inicio || null;
+      estado.iniciou = !!snap.iniciou;
+      if (snap.form) {
+        if ($("#f-nome")) $("#f-nome").value = snap.form.nome || "";
+        if ($("#f-tel")) $("#f-tel").value = snap.form.tel || "";
+        if ($("#f-email")) $("#f-email").value = snap.form.email || "";
+        if ($("#f-aceite")) $("#f-aceite").checked = !!snap.form.aceite;
+      }
+      if (snap.tela === "tela-resultado" && RX.validar(estado.r)) concluir();
+      else if (snap.tela === "tela-pergunta") desenharPergunta();
+    } catch (e) {}
+  }
   function carregarPixel() {
     if (!pixelOk() || window.fbq) return;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -68,13 +123,13 @@
     document.documentElement.style.removeProperty("--nv-cookies-espaco");
     ajustarAbertura();
   }
-  function bannerCookies() {
-    if (!PIXEL_ID || consent() || $("#nv-cookies")) return;
+  function bannerCookies(forcar) {
+    if (!PIXEL_ID || (!forcar && consent()) || $("#nv-cookies")) return;
     var b = document.createElement("div");
     b.id = "nv-cookies"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Aviso de cookies");
-    b.innerHTML = '<p>Usamos cookies de medição (Meta) para melhorar esta página. Você pode recusar. <a href="/privacidade/">Política de privacidade</a>.</p>' +
+    b.innerHTML = '<p>Usamos cookies de medição (Google Analytics) e de anúncios (Google Ads e Meta) só com a sua permissão. <a href="/privacidade/">Política de privacidade</a>.</p>' +
       '<div class="nv-cookies-acoes"><button type="button" data-c="nao">Recusar</button>' +
-      '<button type="button" data-c="sim">Ok</button></div>';
+      '<button type="button" data-c="sim">Aceitar</button></div>';
     document.documentElement.style.setProperty("--nv-cookies-espaco", "140px");
     document.body.classList.add("nv-cookies-aberto");
     document.body.appendChild(b);
@@ -92,8 +147,17 @@
       try { localStorage.setItem(KEY_CONSENT, c); } catch (e) {}
       soltarCookies(b);
       b.remove();
-      if (c === "sim") carregarPixel();
-      else if (window.fbq) { try { window.fbq("consent", "revoke"); } catch (e) {} }
+      if (c === "sim") {
+        if (window.fbq) { try { window.fbq("consent", "grant"); } catch (e) {} }
+        else carregarPixel();
+      } else {
+        limparCookies();
+        if (window.fbq) {
+          try { window.fbq("consent", "revoke"); } catch (e) {}
+          salvarEstadoReload();
+          location.reload();
+        }
+      }
     });
   }
 
@@ -165,7 +229,7 @@
     }
     erro.hidden = true; estado.enviando = true;
     var codigo = RX.gerarCodigoRX(), eventId = RX.gerarEventId("lead");
-    var fbp = RX.lerCookie(document.cookie, "_fbp"), fbc = RX.montarFbc(RX.lerCookie(document.cookie, "_fbc"), rastreio.fbclid);
+    var ok = pixelOk(), fbp = ok ? RX.lerCookie(document.cookie, "_fbp") : "", fbc = ok ? RX.montarFbc(RX.lerCookie(document.cookie, "_fbc"), rastreio.fbclid) : "";
     if (enviar) {
       var payload = RX.montarPayload({
         nome: nome, telefone: tel, email: email, rastreio: rastreio, honeypot: $("#f-website").value,
@@ -224,7 +288,26 @@
     window.addEventListener("pagehide", saiu);
     window.addEventListener("blur", function () { if (estado.usado) saiu(); });
     window.addEventListener("focus", function () { if (estado.saiu) voltou(); });
-    window.addEventListener("pageshow", function (ev) { if (ev.persisted && estado.usado) { saiu(); voltou(); } });
+    window.addEventListener("pageshow", function (ev) {
+      if (ev.persisted && estado.usado) { saiu(); voltou(); }
+      if (ev.persisted) {
+        var b = $("#nv-cookies");
+        if (b && consent()) { soltarCookies(b); b.remove(); }
+      }
+    });
+    window.addEventListener("storage", function () {
+      var b = $("#nv-cookies");
+      if (b && consent()) { soltarCookies(b); b.remove(); }
+    });
+    limparConsentAntigo();
+    restaurarEstadoReload();
     carregarPixel(); bannerCookies();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cookies]"), function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        if (window.fbq) { try { window.fbq("consent", "revoke"); } catch (e) {} }
+        bannerCookies(true);
+      });
+    });
   });
 })();
