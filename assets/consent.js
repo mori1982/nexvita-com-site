@@ -9,7 +9,7 @@
   var NV_META_PIXEL_ID="1092369830292295";  /* ex.: "123456789012345" (Pixel do Meta) */
   function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
   function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
-  function limparAntigo(){try{localStorage.removeItem(OLD_KEY)}catch(e){}}
+  function travarAntigo(){try{localStorage.setItem(OLD_KEY,"nao")}catch(e){}}
   function limparCookies(){
     try{
       var h=location.hostname,partes=h.split("."),doms=[""];
@@ -72,9 +72,9 @@
   }
 
   function init(){
-    limparAntigo();
+    travarAntigo();
     var c=get();
-    if(c==="sim")loadGA(); else if(c!=="nao")banner();
+    if(c==="sim")loadGA(); else if(c==="nao")limparCookies(); else banner();
     document.querySelectorAll("[data-cookies]").forEach(function(a){
       a.addEventListener("click",function(ev){ev.preventDefault();
         try{localStorage.removeItem(KEY)}catch(e){}

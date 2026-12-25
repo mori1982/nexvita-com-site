@@ -19,7 +19,7 @@
 
   /* ---------- Meta Pixel (só com aceite de cookies) ---------- */
   function consent() { try { return localStorage.getItem(KEY_CONSENT); } catch (e) { return null; } }
-  function limparConsentAntigo() { try { localStorage.removeItem(OLD_KEY_CONSENT); } catch (e) {} }
+  function travarConsentAntigo() { try { localStorage.setItem(OLD_KEY_CONSENT, "nao"); } catch (e) {} }
   function pixelOk() { return !!PIXEL_ID && consent() === "sim"; }
   function limparCookies() {
     try {
@@ -44,6 +44,8 @@
       var tela = !$("#tela-resultado").hidden ? "tela-resultado" : !$("#tela-pergunta").hidden ? "tela-pergunta" : "tela-abertura";
       var snap = {
         i: estado.i, r: estado.r, inicio: estado.inicio, iniciou: estado.iniciou, tela: tela,
+        usado: estado.usado ? { codigo: estado.usado.codigo, url: estado.usado.url } : null,
+        reabrirVisivel: $("#bt-wa-reabrir") ? !$("#bt-wa-reabrir").hidden : false,
         form: {
           nome: $("#f-nome") ? $("#f-nome").value : "",
           tel: $("#f-tel") ? $("#f-tel").value : "",
@@ -71,8 +73,15 @@
         if ($("#f-email")) $("#f-email").value = snap.form.email || "";
         if ($("#f-aceite")) $("#f-aceite").checked = !!snap.form.aceite;
       }
-      if (snap.tela === "tela-resultado" && RX.validar(estado.r)) concluir();
-      else if (snap.tela === "tela-pergunta") desenharPergunta();
+      if (snap.tela === "tela-resultado" && RX.validar(estado.r)) {
+        concluir();
+        if (snap.usado && snap.usado.codigo && snap.usado.url) {
+          estado.usado = { codigo: snap.usado.codigo, url: snap.usado.url };
+          estado.enviando = true;
+          mostrarEnviado();
+          if (snap.reabrirVisivel && $("#bt-wa-reabrir")) $("#bt-wa-reabrir").hidden = false;
+        }
+      } else if (snap.tela === "tela-pergunta") desenharPergunta();
     } catch (e) {}
   }
   function carregarPixel() {
@@ -299,7 +308,8 @@
       var b = $("#nv-cookies");
       if (b && consent()) { soltarCookies(b); b.remove(); }
     });
-    limparConsentAntigo();
+    travarConsentAntigo();
+    if (consent() === "nao") limparCookies();
     restaurarEstadoReload();
     carregarPixel(); bannerCookies();
     Array.prototype.forEach.call(document.querySelectorAll("[data-cookies]"), function (a) {
