@@ -126,7 +126,9 @@
     var partes = String(cookieStr || "").split(/;\s*/);
     for (var i = 0; i < partes.length; i++) {
       var j = partes[i].indexOf("=");
-      if (j > 0 && partes[i].slice(0, j) === nome) return decodeURIComponent(partes[i].slice(j + 1));
+      if (j > 0 && partes[i].slice(0, j) === nome) {
+        try { return decodeURIComponent(partes[i].slice(j + 1)); } catch (e) { return ""; }
+      }
     }
     return "";
   }
@@ -152,7 +154,7 @@
     return {
       form_id: "raio-x-60s-v1",
       name: d.nome, phone: d.telefone, email: d.email || "",
-      consent: true, consent_text_version: CONSENTIMENTO_VERSAO,
+      consent: true, consent_text_version: d.consent_text_version || CONSENTIMENTO_VERSAO, cookies_consent: !!d.cookies_consent,
       utm_source: rt.utm_source || "", utm_medium: rt.utm_medium || "", utm_campaign: rt.utm_campaign || "",
       utm_term: rt.utm_term || "", utm_content: rt.utm_content || "",
       gclid: rt.gclid || "", fbclid: rt.fbclid || "",
