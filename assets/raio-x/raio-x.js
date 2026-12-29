@@ -239,11 +239,13 @@
     erro.hidden = true; estado.enviando = true;
     var codigo = RX.gerarCodigoRX(), eventId = RX.gerarEventId("lead");
     var ok = pixelOk(), fbp = ok ? RX.lerCookie(document.cookie, "_fbp") : "", fbc = ok ? RX.montarFbc(RX.lerCookie(document.cookie, "_fbc"), rastreio.fbclid) : "";
+    var versaoAceite = ($("#f-aceite") && $("#f-aceite").getAttribute("data-versao")) || RX.CONSENTIMENTO_VERSAO;
     if (enviar) {
       var payload = RX.montarPayload({
         nome: nome, telefone: tel, email: email, rastreio: rastreio, honeypot: $("#f-website").value,
         started_at: estado.inicio, codigo: codigo, respostas: estado.r, cls: estado.cls, event_id: eventId,
-        fbp: fbp, fbc: fbc, landing_url: location.origin + location.pathname, referrer: /^https?:\/\//.test(document.referrer) ? document.referrer.slice(0, 2000) : ""
+        consent_text_version: versaoAceite, cookies_consent: ok, fbp: fbp, fbc: fbc,
+        landing_url: location.origin + location.pathname, referrer: /^https?:\/\//.test(document.referrer) ? document.referrer.slice(0, 2000) : ""
       });
       try {
         fetch(RX.INTAKE_URL, { method: "POST", keepalive: true, mode: "cors", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }).catch(function () {});
@@ -315,6 +317,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-cookies]"), function (a) {
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
+        try { localStorage.removeItem(KEY_CONSENT); } catch (e) {}
+        limparCookies();
         if (window.fbq) { try { window.fbq("consent", "revoke"); } catch (e) {} }
         bannerCookies(true);
       });
